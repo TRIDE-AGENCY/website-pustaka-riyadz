@@ -13,7 +13,7 @@ class EnsureRootAdmin
      */
     public function handle(Request $request, Closure $next): Response
     {
-        abort_unless((int) $request->user()?->id === 1, 403);
+        abort_unless($request->user()?->role === 'super_admin', 403);
 
         return $next($request);
     }

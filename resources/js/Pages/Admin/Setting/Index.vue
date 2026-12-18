@@ -175,6 +175,37 @@
                             <div class="row align-items-start m-0">
                                 <div class="col-12 col-md-4 col-xl-3 p-0">
                                     <div class="card-header p-6 d-flex flex-column m-0 border-0" style="min-height: unset">
+                                        <h3 class="mb-0 fw-bolder">Rekening Pembayaran</h3>
+                                        <p class="fs-5 d-none d-md-block text-gray-600 mt-3 mb-0 fw-normal">Rekening tujuan transfer untuk pengajuan layanan member.</p>
+                                    </div>
+                                </div>
+                                <div class="d-md-none border-bottom border-gray-300"></div>
+                                <div class="col-12 col-md-8 col-xl-9 card-body p-6">
+                                    <div class="mb-5 fv-row">
+                                        <label class="required form-label fs-6">Nama Bank</label>
+                                        <select v-model="form.bank_name" class="form-select form-control rounded-3 fs-5" required :class="{ 'is-invalid': errors.bank_name }">
+                                            <option value="" disabled>Pilih bank</option>
+                                            <option v-for="bank in banks" :key="bank" :value="bank">{{ bank }}</option>
+                                        </select>
+                                        <div v-if="errors.bank_name" class="text-mydanger mt-2">{{ errors.bank_name }}</div>
+                                    </div>
+                                    <div class="mb-5 fv-row">
+                                        <label class="required form-label fs-6">Atas Nama</label>
+                                        <input v-model="form.bank_account_name" type="text" class="form-control rounded-3 fs-5" required placeholder="Nama pemilik rekening" :class="{ 'is-invalid': errors.bank_account_name }" />
+                                        <div v-if="errors.bank_account_name" class="text-mydanger mt-2">{{ errors.bank_account_name }}</div>
+                                    </div>
+                                    <div class="fv-row">
+                                        <label class="required form-label fs-6">Nomor Rekening</label>
+                                        <input v-model="form.bank_account_number" type="text" inputmode="numeric" class="form-control rounded-3 fs-5" required placeholder="Masukkan nomor rekening" :class="{ 'is-invalid': errors.bank_account_number }" />
+                                        <div v-if="errors.bank_account_number" class="text-mydanger mt-2">{{ errors.bank_account_number }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card rounded-4 border border-gray-300 mt-6">
+                            <div class="row align-items-start m-0">
+                                <div class="col-12 col-md-4 col-xl-3 p-0">
+                                    <div class="card-header p-6 d-flex flex-column m-0 border-0" style="min-height: unset">
                                         <h3 class="mb-0 fw-bolder">Sosial Media</h3>
                                         <p class="fs-5 d-none d-md-block text-gray-600 mt-3 mb-0 fw-normal">
                                             Mengatur tautan kontak dan sosial media
@@ -599,6 +630,9 @@
                 email: props.setting.email,   
                 instagram: props.setting.instagram, 
                 linkedin: props.setting.linkedin,
+                bank_name: props.setting.bank_name ?? '',
+                bank_account_name: props.setting.bank_account_name ?? '',
+                bank_account_number: props.setting.bank_account_number ?? '',
                 meta_title: props.setting.meta_title,
                 meta_description: props.setting.meta_description,
                 meta_keywords: props.setting.meta_keywords,
@@ -609,6 +643,7 @@
                 ga_property_id: props.setting.ga_property_id ?? '',
                 ga_measurement_id: props.setting.ga_measurement_id ?? '',
             });
+            const banks = ['BCA', 'BRI', 'BNI', 'BSI', 'Mandiri'];
 
             onMounted(() => {
                 nextTick(() => {
@@ -747,6 +782,9 @@
                 payload.append("email", form.email);          
                 payload.append("instagram", form.instagram);  
                 payload.append("linkedin", form.linkedin);
+                payload.append("bank_name", form.bank_name);
+                payload.append("bank_account_name", form.bank_account_name);
+                payload.append("bank_account_number", form.bank_account_number);
                 payload.append("meta_title", form.meta_title);
                 payload.append("meta_description", form.meta_description);
                 payload.append("meta_keywords", form.meta_keywords);
@@ -803,6 +841,7 @@
 
             return {
                 form,
+                banks,
                 submit,
                 dropzoneKey,
             };

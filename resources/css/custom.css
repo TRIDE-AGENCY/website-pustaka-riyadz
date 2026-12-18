@@ -386,56 +386,7 @@ body {
 	}
 }
 
-.swal-custom-icon .swal2-icon.swal2-question,
-.swal-custom-icon .swal2-icon.swal2-info {
-	border-color: var(--base-color-500) !important;
-	color: var(--base-color-500) !important
-}
-
-.swal-custom-icon .swal2-icon.swal2-success {
-	border-color: var(--green-500) !important;
-	color: var(--green-500) !important
-}
-
-.swal-custom-icon .swal2-icon.swal2-success .swal2-success-ring {
-    border-color: var(--green-500) !important;
-}
-
-.swal-custom-icon .swal2-icon.swal2-success [class^="swal2-success-line"] {
-    background-color: var(--green-500) !important;
-}
-
-.swal-custom-icon .swal2-icon.swal2-error {
-	border-color: var(--red-500) !important;
-	color: var(--red-500) !important
-}
-
-.swal-custom-icon .swal2-icon.swal2-error [class^=swal2-x-mark-line] {
-	background-color: var(--red-500) !important;
-}
-
-.swal-custom-icon .swal2-icon.swal2-warning {
-	border-color: var(--amber-500) !important;
-	color: var(--amber-500) !important
-}
-
-.swal-custom-icon .swal2-loader {
-	border-color: var(--base-color-500);
-}
-
-.swal2-title {
-	margin-top: 10px !important;
-	font-weight: 700 !important;
-}
-
-.swal2-html-container {
-	margin-top: 10px !important;
-}
-
-.swal2-modal {
-	border-radius: 16px !important;
-	overflow: hidden !important;
-}
+p
 
 .form-control,
 .form-select {

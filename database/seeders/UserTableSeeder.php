@@ -16,6 +16,7 @@ class UserTableSeeder extends Seeder
         User::create([
             'name'      => 'Administrator',
             'email'     => 'admin@gmail.com',
+            'role'      => 'super_admin',
             'password'  => bcrypt('password'),
         ]);
     }

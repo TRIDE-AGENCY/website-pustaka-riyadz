@@ -21,6 +21,17 @@ class User extends Authenticatable
     protected $fillable = [
         'name',
         'email',
+        'phone',
+        'birth_place',
+        'birth_date',
+        'nik',
+        'address',
+        'village',
+        'district',
+        'city',
+        'province',
+        'postal_code',
+        'role',
         'password',
     ];
 
@@ -46,6 +57,7 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'birth_date' => 'date',
             'password' => 'hashed',
         ];
     }
@@ -53,5 +65,30 @@ class User extends Authenticatable
     public function blogs(): HasMany
     {
         return $this->hasMany(Blog::class, 'author_id');
+    }
+
+    public function serviceRequests(): HasMany
+    {
+        return $this->hasMany(ServiceRequest::class);
+    }
+
+    public function serviceNotifications(): HasMany
+    {
+        return $this->hasMany(ServiceNotification::class);
+    }
+
+    public function isAdmin(): bool
+    {
+        return in_array($this->role, ['super_admin', 'admin'], true);
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === 'super_admin';
+    }
+
+    public function isMember(): bool
+    {
+        return $this->role === 'member';
     }
 }

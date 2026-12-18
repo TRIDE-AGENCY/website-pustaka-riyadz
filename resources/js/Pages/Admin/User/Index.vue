@@ -58,6 +58,7 @@
                                             </th>
                                             <th class="bg-secondary min-w-250px" style="letter-spacing: 0.04em;">Nama
                                             </th>
+                                            <th class="bg-secondary min-w-125px" style="letter-spacing: 0.04em;">Hak Akses</th>
                                             <th class="bg-secondary min-w-150px" style="letter-spacing: 0.04em;">Dibuat</th>
                                             <th class="bg-secondary pe-6 min-w-125px" style="letter-spacing: 0.04em;">
                                             </th>
@@ -80,6 +81,11 @@
                                                         {{ user.email }}
                                                     </p>
                                                 </div>
+                                            </td>
+                                            <td>
+                                                <span :class="roleClass(user.role)" class="badge fs-7 fw-bolder px-3 py-2 rounded-3">
+                                                    {{ roleLabel(user.role) }}
+                                                </span>
                                             </td>
                                             <td>
                                                 <div class="d-flex flex-column">
@@ -140,12 +146,45 @@
                                         {{ errors.name }}
                                     </div>
                                 </div>
-                                <div class="fv-row">
+                                <div class="mb-5 fv-row">
                                     <label class="required form-label fs-6">Alamat Email</label>
                                     <input type="email" class="form-control rounded-3 fs-5" v-model="form.email" required
                                         placeholder="Masukkan email pengguna..." :class="{ 'is-invalid': errors.email }" />
                                     <div v-if="errors.email" class="text-mydanger mt-2">
                                         {{ errors.email }}
+                                    </div>
+                                </div>
+                                <div class="fv-row">
+                                    <label class="required form-label fs-6">Hak Akses</label>
+                                    <div class="btn-group w-100" data-kt-buttons="true"
+                                        data-kt-buttons-target="[data-kt-button]">
+                                        <label
+                                            class="role-option btn btn-active-myprimary flex-fill text-gray-700 rounded-3 rounded-end-0 fw-bolder text-hover-white text-active-white btn-outline"
+                                            data-kt-button="true"
+                                            :class="{ active: form.role === 'super_admin' }">
+                                            <input class="btn-check" type="radio" v-model="form.role"
+                                                value="super_admin" />
+                                            Super Admin
+                                        </label>
+                                        <label
+                                            class="role-option btn btn-active-myprimary flex-fill text-gray-700 fw-bolder text-hover-white text-active-white btn-outline"
+                                            data-kt-button="true"
+                                            :class="{ active: form.role === 'admin' }">
+                                            <input class="btn-check" type="radio" v-model="form.role"
+                                                value="admin" />
+                                            Admin
+                                        </label>
+                                        <label
+                                            class="role-option btn btn-active-myprimary flex-fill text-gray-700 rounded-3 rounded-start-0 fw-bolder text-hover-white text-active-white btn-outline"
+                                            data-kt-button="true"
+                                            :class="{ active: form.role === 'member' }">
+                                            <input class="btn-check" type="radio" v-model="form.role"
+                                                value="member" />
+                                            Member
+                                        </label>
+                                    </div>
+                                    <div v-if="errors.role" class="text-mydanger mt-2">
+                                        {{ errors.role }}
                                     </div>
                                 </div>
                             </div>
@@ -160,9 +199,18 @@
                             <div class="card-body p-6">
                                 <div class="mb-5 fv-row">
                                     <label :class="{ 'required': !isEditMode }" class="form-label fs-6">Password</label>
-                                    <input type="password" class="form-control rounded-3 fs-5" v-model="form.password"
-                                        :required="!isEditMode"
-                                        placeholder="Masukkan password..." :class="{ 'is-invalid': errors.password }" />
+                                    <div class="position-relative">
+                                        <input :type="showPassword ? 'text' : 'password'"
+                                            class="form-control rounded-3 fs-5 pe-13" v-model="form.password"
+                                            :required="!isEditMode" placeholder="Masukkan password..."
+                                            :class="{ 'is-invalid': errors.password }" />
+                                        <button type="button" tabindex="-1"
+                                            class="btn btn-sm btn-icon btn-mytertiary-ghost rounded-pill position-absolute top-50 end-0 translate-middle-y me-2"
+                                            :aria-label="showPassword ? 'Sembunyikan password' : 'Tampilkan password'"
+                                            @click="showPassword = !showPassword">
+                                            <i :class="showPassword ? 'ri-eye-off-line' : 'ri-eye-line'" class="fs-3"></i>
+                                        </button>
+                                    </div>
                                     <div v-if="errors.password" class="text-mydanger mt-2">
                                         {{ errors.password }}
                                     </div>
@@ -207,7 +255,7 @@
 import LayoutAdmin from '../../../Layouts/Admin.vue';
 import Pagination from '../../../Components/Pagination.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
-import { ref, reactive, onMounted, nextTick } from 'vue';
+import { ref, reactive, onMounted } from 'vue';
 import Swal from 'sweetalert2';
 
 export default {
@@ -230,10 +278,12 @@ export default {
         const drawerOpen = ref(false);
         const isEditMode = ref(false);
         const editingId = ref(null);
+        const showPassword = ref(false);
 
         const form = reactive({
             name: '',
             email: '',
+            role: 'member',
             password: '',
             password_confirmation: '',
         });
@@ -241,10 +291,12 @@ export default {
         const resetForm = () => {
             form.name = '';
             form.email = '';
+            form.role = 'member';
             form.password = '';
             form.password_confirmation = '';
             editingId.value = null;
             isEditMode.value = false;
+            showPassword.value = false;
         };
 
         onMounted(() => {
@@ -270,6 +322,7 @@ export default {
             editingId.value = user.id;
             form.name = user.name;
             form.email = user.email;
+            form.role = user.role;
             drawerOpen.value = true;
         };
 
@@ -300,6 +353,7 @@ export default {
             const payload = new FormData();
             payload.append('name', form.name);
             payload.append('email', form.email);
+            payload.append('role', form.role);
 
             if (form.password) {
                 payload.append('password', form.password);
@@ -376,6 +430,18 @@ export default {
             });
         };
 
+        const roleLabel = (role) => {
+            if (role === 'super_admin') return 'Super Admin';
+            if (role === 'admin') return 'Admin';
+            return 'Member';
+        };
+
+        const roleClass = (role) => {
+            if (role === 'super_admin') return 'badge-light-warning';
+            if (role === 'admin') return 'badge-light-primary';
+            return 'badge-light-success';
+        };
+
         const getInitials = (name) => {
             if (!name) return '';
             return name
@@ -391,6 +457,7 @@ export default {
             drawerOpen,
             isEditMode,
             editingId,
+            showPassword,
             form,
             handleSearch,
             openCreateDrawer,
@@ -400,13 +467,23 @@ export default {
             formatTime,
             submit,
             destroy,
-            getInitials
+            getInitials,
+            roleLabel,
+            roleClass
         };
     }
 };
 </script>
 
 <style scoped>
+.role-option {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    line-height: 1.45;
+}
+
 .user-drawer {
     position: fixed;
     top: 0;

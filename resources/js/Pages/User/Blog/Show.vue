@@ -2,18 +2,17 @@
     <Head>
         <title>{{ pageTitle }}</title>
         <meta name="description" :content="description" />
-
+        
         <meta property="og:type" content="article" />
-        <meta property="og:url" :content="current_url" />
-        <meta property="og:title" :content="blog.title" />
+        <meta property="og:title" content="pageTitle" />
         <meta property="og:description" :content="description" />
-        <meta v-if="blogImageUrl" property="og:image" :content="blogImageUrl" />
-
-        <meta property="twitter:card" content="summary_large_image" />
-        <meta property="twitter:url" :content="current_url" />
-        <meta property="twitter:title" :content="blog.title" />
-        <meta property="twitter:description" :content="description" />
-        <meta v-if="blogImageUrl" property="twitter:image" :content="blogImageUrl" />
+        <meta property="og:image" :content="blogImageUrl" />
+        <meta property="og:image:secure_url" :content="blogImageUrl" />
+        <meta property="og:url" :content="shareUrl" />
+        
+        <meta name="twitter:title" content="pageTitle" />
+        <meta name="twitter:description" :content="description" />
+        <meta name="twitter:image" :content="blogImageUrl" />
     </Head>
 
     <LayoutUser :setting="setting" navbar-default-bg="bg-light">

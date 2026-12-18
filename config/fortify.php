@@ -144,7 +144,7 @@ return [
     */
 
     'features' => [
-        Features::registration(),
+        // Registration publik memakai route /register agar tidak bercampur dengan prefix admin.
         Features::resetPasswords(),
         // Features::emailVerification(),
         Features::updateProfileInformation(),

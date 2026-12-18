@@ -34,10 +34,10 @@ class UserController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users,email',
+            'role' => 'required|in:super_admin,admin,member',
             'password' => 'required|string|min:8|confirmed',
         ]);
 
-        // WAJIB: Enkripsi password sebelum disimpan
         $validated['password'] = bcrypt($validated['password']);
 
         User::create($validated);
@@ -50,15 +50,14 @@ class UserController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            // Pastikan mengecualikan email user yang sedang diedit
             'email' => 'required|string|email|max:255|unique:users,email,' . $user->id,
+            'role' => 'required|in:super_admin,admin,member',
             'password' => 'nullable|string|min:8|confirmed',
         ]);
 
         if (empty($validated['password'])) {
-            unset($validated['password']); // Jangan ubah password jika dikosongkan
+            unset($validated['password']);
         } else {
-            // WAJIB: Enkripsi password baru jika diisi
             $validated['password'] = bcrypt($validated['password']);
         }
 

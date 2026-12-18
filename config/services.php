@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'indonesia_regions' => [
+        'url' => env('INDONESIA_REGIONS_URL', 'https://www.emsifa.com/api-wilayah-indonesia/v2'),
+    ],
+
 ];

@@ -62,13 +62,63 @@
                         </div>
 
                         <div class="d-flex align-items-center gap-3">
-                            <a href="/#contact"
-                                @click.prevent="navigateToSection('contact')"
-                                :class="{ 'section-nav-cta-active': isSectionActive('contact') }"
-                                class="d-none d-lg-flex align-items-center gap-1 fs-5 rounded-3 btn btn-hover-icon btn-myprimary-filled fw-bolder">
-                                <span>Kirim Naskah</span>
-                                <i class="ri-arrow-right-up-line fw-bold fs-2 me-n3"></i>
-                            </a>
+                            <div v-if="authUser" class="dropdown d-none d-lg-block">
+                                <div class="symbol symbol-35px symbol-md-40px symbol-circle cursor-pointer"
+                                    data-bs-toggle="dropdown"
+                                    aria-expanded="false"
+                                    title="Profil Akun">
+                                    <div class="symbol-label fw-bolder btn-myprimary-filled fs-5 border border-myprimary border-dashed">
+                                        {{ userInitials }}
+                                    </div>
+                                </div>
+                                <ul class="dropdown-menu dropdown-menu-end shadow-none border border-gray-300 rounded-4 mt-7 p-4 w-225px">
+                                    <li>
+                                        <div class="d-flex align-items-center mb-3 ms-1 py-2">
+                                            <div class="symbol symbol-35px symbol-md-40px symbol-circle flex-shrink-0 me-3">
+                                                <div class="symbol-label bg-myprimary text-white fw-bolder fs-5">
+                                                    {{ userInitials }}
+                                                </div>
+                                            </div>
+                                            <div class="d-flex flex-column" style="min-width: 0;">
+                                                <span class="fw-bolder text-dark fs-6 text-truncate w-100">{{ authUser.name }}</span>
+                                                <span class="text-gray-600 fs-7 text-truncate w-100">{{ authUser.email }}</span>
+                                            </div>
+                                        </div>
+                                    </li>
+                                    <li><hr class="dropdown-divider border-gray-200 my-3"></li>
+                                    <li>
+                                        <Link :href="portalHref" class="dropdown-item fs-5 px-4 py-3 btn btn-sm btn-mytertiary-ghost d-flex align-items-center fw-bold rounded-3">
+                                            <i class="ri-dashboard-line fs-3 me-2 fw-semibold"></i>Portal Saya
+                                        </Link>
+                                    </li>
+                                    <li>
+                                        <Link :href="manuscriptSubmissionHref" class="dropdown-item fs-5 px-4 py-3 btn btn-sm btn-mytertiary-ghost d-flex align-items-center fw-bold rounded-3">
+                                            <i class="ri-file-upload-line fs-3 me-2 fw-semibold"></i>Kirim Naskah
+                                        </Link>
+                                    </li>
+                                    <li>
+                                        <Link :href="accountHref" class="dropdown-item fs-5 px-4 py-3 btn btn-sm btn-mytertiary-ghost d-flex align-items-center fw-bold rounded-3">
+                                            <i class="ri-account-circle-line fs-3 me-2 fw-semibold"></i>Akun
+                                        </Link>
+                                    </li>
+                                    <li><hr class="dropdown-divider border-gray-200 my-3"></li>
+                                    <li>
+                                        <Link href="/logout" method="POST" as="button" class="dropdown-item fs-5 px-4 py-3 btn btn-sm btn-mydanger-ghost d-flex align-items-center fw-bold text-danger rounded-3 w-100 text-start">
+                                            <i class="ri-logout-box-line fs-3 text-danger me-2 fw-semibold"></i>Keluar
+                                        </Link>
+                                    </li>
+                                </ul>
+                            </div>
+                            <template v-else>
+                                <Link href="/login"
+                                    class="d-none d-lg-flex align-items-center gap-1 fs-5 rounded-3 btn btn-myprimary-tinted fw-bolder">
+                                    <span>Masuk</span>
+                                </Link>
+                                <Link href="/register"
+                                    class="d-none d-lg-flex align-items-center gap-1 fs-5 rounded-3 btn btn-myprimary-filled fw-bolder">
+                                    <span>Daftar</span>
+                                </Link>
+                            </template>
                             
                             <button @click="isDrawerOpen = true" class="btn btn-icon btn-mytertiary-ghost rounded-pill d-lg-none me-n3">
                                 <i class="ri-menu-line fs-1"></i>
@@ -131,15 +181,41 @@
                             class="text-start fs-5 px-7 py-4 btn btn-sm rounded-3">
                             FAQ
                         </a>
+                        <template v-if="authUser">
+                            <Link :href="portalHref"
+                                @click="isDrawerOpen = false"
+                                class="text-start fs-5 px-7 py-4 btn btn-sm rounded-3 btn-myprimary-tinted fw-bolder">
+                                Portal Saya
+                            </Link>
+                            <Link :href="manuscriptSubmissionHref"
+                                @click="isDrawerOpen = false"
+                                class="text-start fs-5 px-7 py-4 btn btn-sm rounded-3 btn-mytertiary-ghostest fw-bold">
+                                Kirim Naskah
+                            </Link>
+                            <Link :href="accountHref"
+                                @click="isDrawerOpen = false"
+                                class="text-start fs-5 px-7 py-4 btn btn-sm rounded-3 btn-mytertiary-ghostest fw-bold">
+                                Akun
+                            </Link>
+                            <Link href="/logout" method="POST" as="button"
+                                class="text-start fs-5 px-7 py-4 btn btn-sm rounded-3 btn-mydanger-ghost fw-bold text-danger">
+                                Keluar
+                            </Link>
+                        </template>
                     </div>
-                    <div class="px-5 py-6 mt-auto">
-                        <a href="/#contact"
-                            @click.prevent="navigateToSection('contact')"
-                            :class="{ 'section-nav-cta-active': isSectionActive('contact') }"
-                            class="d-flex align-items-center justify-content-between gap-1 fs-5 rounded-3 px-7 py-4 btn btn-sm btn-hover-icon btn-myprimary-filled fw-bolder">
-                            <span>Kirim Naskah</span>
-                            <i class="ri-arrow-right-up-line fw-bold fs-2 me-n3"></i>
-                        </a>
+                    <div v-if="!authUser" class="px-5 py-6 mt-auto border-top border-gray-300">
+                        <div class="d-flex gap-3">
+                            <Link href="/login"
+                                @click="isDrawerOpen = false"
+                                class="w-50 fs-5 px-4 py-4 btn btn-sm rounded-3 btn-myprimary-tinted fw-bolder">
+                                Masuk
+                            </Link>
+                            <Link href="/register"
+                                @click="isDrawerOpen = false"
+                                class="w-50 fs-5 px-4 py-4 btn btn-sm rounded-3 btn-myprimary-filled fw-bolder">
+                                Daftar
+                            </Link>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -191,6 +267,26 @@
             const currentPath = computed(() => (page.url || '/').split(/[?#]/)[0] || '/');
             const isHomePage = computed(() => currentPath.value === '/');
             const isHomeActive = computed(() => isHomePage.value && activeSection.value === 'home');
+            const authUser = computed(() => page.props.auth?.user || null);
+            const manuscriptSubmissionHref = computed(() => {
+                return page.props.auth?.user?.role === 'member'
+                    ? '/member/service-requests/create'
+                    : '/login';
+            });
+            const portalHref = computed(() => {
+                return authUser.value?.role === 'member' ? '/member/dashboard' : '/admin/dashboard';
+            });
+            const accountHref = computed(() => {
+                return authUser.value?.role === 'member' ? '/member/profile' : '/admin/account';
+            });
+            const userInitials = computed(() => {
+                return (authUser.value?.name || '')
+                    .split(' ')
+                    .map((name) => name[0])
+                    .join('')
+                    .slice(0, 2)
+                    .toUpperCase();
+            });
 
             const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -403,7 +499,12 @@
                 isDrawerOpen,
                 isInformasiOpen,
                 isSticky,
+                authUser,
                 isHomeActive,
+                manuscriptSubmissionHref,
+                portalHref,
+                accountHref,
+                userInitials,
                 isSectionActive,
                 navigateHome,
                 navigateToSection

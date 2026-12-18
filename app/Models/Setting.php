@@ -19,6 +19,9 @@ class Setting extends Model
         'email',      
         'instagram',  
         'linkedin',   
+        'bank_name',
+        'bank_account_name',
+        'bank_account_number',
 
         'meta_title',
         'meta_description',

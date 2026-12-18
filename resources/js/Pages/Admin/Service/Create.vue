@@ -45,6 +45,36 @@
                                     </div>
                                 </div>
                                 <div class="card rounded-4 border border-gray-300 mt-6">
+                                    <div class="card-header p-6 d-flex flex-column border-bottom border-gray-300" style="min-height: unset;">
+                                        <h3 class="mb-2 fw-bolder">Workflow Pengajuan</h3>
+                                        <p class="mb-0 text-gray-600 fs-7">Tahapan ini akan disalin dan dikunci saat member mengajukan layanan.</p>
+                                    </div>
+                                    <div class="card-body p-6">
+                                        <div v-for="(step, idx) in form.workflow_steps" :key="`workflow-${idx}`" class="d-flex gap-4 pb-5 mb-5 border-bottom border-gray-300">
+                                            <div class="w-40px h-40px bg-myprimary-light text-myprimary fw-bolder rounded-pill d-flex flex-center fs-5 flex-shrink-0">{{ idx + 1 }}</div>
+                                            <div class="flex-grow-1">
+                                                <div class="row g-4">
+                                                    <div class="col-12">
+                                                        <label class="form-label required">Nama Tahap</label>
+                                                        <input v-model="step.name" class="form-control rounded-3 fs-5" placeholder="Nama tahap..." required />
+                                                    </div>
+                                                    <!-- <div class="col-12">
+                                                        <textarea v-model="step.description" rows="2" class="form-control rounded-3 fs-5" placeholder="Deskripsi tahap (opsional)"></textarea>
+                                                    </div> -->
+                                                </div>
+                                                <div class="d-flex justify-content-end gap-2 mt-4">
+                                                    <button type="button" class="btn btn-sm btn-icon btn-mytertiary-tinted rounded-3" :disabled="idx === 0" @click="moveWorkflowStep(idx, -1)"><i class="ri-arrow-up-line fs-4"></i></button>
+                                                    <button type="button" class="btn btn-sm btn-icon btn-mytertiary-tinted rounded-3" :disabled="idx === form.workflow_steps.length - 1" @click="moveWorkflowStep(idx, 1)"><i class="ri-arrow-down-line fs-4"></i></button>
+                                                    <button type="button" class="btn btn-sm btn-mydanger-tinted rounded-3 fw-bolder" :disabled="form.workflow_steps.length === 1" @click="removeWorkflowStep(idx)">Hapus</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div v-if="errors.workflow_steps" class="text-mydanger mb-4">{{ errors.workflow_steps }}</div>
+                                        <button type="button" class="btn btn-sm btn-myprimary-tinted w-100 rounded-3 fw-bolder" @click="addWorkflowStep">Tambah Tahap</button>
+                                    </div>
+                                </div>
+
+                                <div class="card rounded-4 border border-gray-300 mt-6">
                                     <div class="card-header p-6 d-flex flex-column m-0 border-bottom border-gray-300" style="min-height: unset;">
                                         <h3 class="required fw-bolder mb-0">Gambar Layanan</h3>
                                     </div>
@@ -83,10 +113,8 @@
                                                     </div>
                                                     <div class="mb-5 fv-row">
                                                         <label class="required form-label fs-6">Tipe Konten</label>
-                                                        <select required class="form-select rounded-3 fs-5" v-model="sec.type">
-                                                            <option value="text">Teks Paragraf</option>
-                                                            <option value="list">Daftar Poin</option>
-                                                        </select>
+                                                        <VSelect v-model="sec.type" :options="sectionTypeOptions"
+                                                            :allow-empty="false" :searchable="false" />
                                                     </div>
                                                     <div class="fv-row">
                                                         <label class="required form-label fs-6">Isi Konten</label>
@@ -177,10 +205,11 @@ import { Head, Link, router } from '@inertiajs/vue3';
 import { ref, reactive, onMounted, nextTick, watch } from 'vue';
 import Swal from 'sweetalert2';
 import Dropzone from 'dropzone';
+import VSelect from '../../../Components/Admin/VSelect.vue';
 
 export default {
     layout: LayoutAdmin,
-    components: { Head, Link },
+    components: { Head, Link, VSelect },
     props: {
         setting: Object,
         errors: Object,
@@ -188,6 +217,10 @@ export default {
     },
     setup(props) {
         const dropzoneInstance = ref(null);
+        const sectionTypeOptions = [
+            { value: 'text', label: 'Teks Paragraf' },
+            { value: 'list', label: 'Daftar Poin' },
+        ];
 
         const form = reactive({
             name: '',
@@ -196,6 +229,9 @@ export default {
             starting_price: '',
             has_packages: false,
             packages: [],
+            workflow_steps: [
+                { name: '', description: '' },
+            ],
             sections: [
                 { title: '', type: 'text', content: '' }
             ],
@@ -240,6 +276,13 @@ export default {
             form.packages.push({ name: '', price: '', badge_color: 'primary', recommendation: '', features: '' });
         };
         const removePackage = (idx) => form.packages.splice(idx, 1);
+        const addWorkflowStep = () => form.workflow_steps.push({ name: '', description: '' });
+        const removeWorkflowStep = (idx) => form.workflow_steps.splice(idx, 1);
+        const moveWorkflowStep = (idx, direction) => {
+            const target = idx + direction;
+            if (target < 0 || target >= form.workflow_steps.length) return;
+            [form.workflow_steps[idx], form.workflow_steps[target]] = [form.workflow_steps[target], form.workflow_steps[idx]];
+        };
 
         watch(() => form.has_packages, (isActivated) => {
             if (isActivated && form.packages.length === 0) {
@@ -275,6 +318,7 @@ export default {
             // Kirim sebagai string JSON ke Laravel
             payload.append('sections', JSON.stringify(processedSections));
             payload.append('packages', JSON.stringify(processedPackages));
+            payload.append('workflow_steps', JSON.stringify(form.workflow_steps));
 
             if (form.image) payload.append('image', form.image);
 
@@ -295,7 +339,7 @@ export default {
             nextTick(() => { initDropzone(); initTinyMCE(); });
         });
 
-        return { form, addSection, removeSection, addPackage, removePackage, submit };
+        return { form, sectionTypeOptions, addSection, removeSection, addPackage, removePackage, addWorkflowStep, removeWorkflowStep, moveWorkflowStep, submit };
     }
 }
 </script>

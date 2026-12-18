@@ -43,7 +43,7 @@
                             <span class="text-gray-500 fw-semibold text-uppercase fs-7" style="letter-spacing: 0.06em;">Konten</span>
                         </div>
                     </div>
-                    <div class="menu-item">
+                    <div v-if="isRootAdmin" class="menu-item">
                         <Link class="menu-link menu-link-mysecondary rounded-3 py-3"
                             :class="{ 'active': $page.url.startsWith('/admin/hero-sections') }" href="/admin/hero-sections">
                         <span class="menu-icon">
@@ -56,7 +56,7 @@
                             :class="[$page.url.startsWith('/admin/hero-sections') ? 'fw-bolder' : 'fw-bold', 'menu-title fs-5']">Hero Section</span>
                         </Link>
                     </div>
-                    <div class="menu-item">
+                    <div v-if="isRootAdmin" class="menu-item">
                         <Link class="menu-link menu-link-mysecondary rounded-3 py-3"
                             :class="{ 'active': $page.url.startsWith('/admin/process-steps') }" href="/admin/process-steps">
                         <span class="menu-icon">
@@ -69,7 +69,7 @@
                             :class="[$page.url.startsWith('/admin/process-steps') ? 'fw-bolder' : 'fw-bold', 'menu-title fs-5']">Alur Terstruktur</span>
                         </Link>
                     </div>
-                    <div class="menu-item">
+                    <div v-if="isRootAdmin" class="menu-item">
                         <Link class="menu-link menu-link-mysecondary rounded-3 py-3"
                             :class="{ 'active': $page.url.startsWith('/admin/advantages') }" href="/admin/advantages">
                         <span class="menu-icon">
@@ -121,7 +121,7 @@
                             :class="[$page.url.startsWith('/admin/blog-ads') ? 'fw-bolder' : 'fw-bold', 'menu-title fs-5']">Iklan Blog</span>
                         </Link>
                     </div>
-                    <div class="menu-item">
+                    <div v-if="isRootAdmin" class="menu-item">
                         <Link class="menu-link menu-link-mysecondary rounded-3 py-3"
                             :class="{ 'active': $page.url.startsWith('/admin/faqs') }" href="/admin/faqs">
                         <span class="menu-icon">
@@ -152,7 +152,7 @@
                             :class="[$page.url.startsWith('/admin/books') ? 'fw-bolder' : 'fw-bold', 'menu-title fs-5']">Daftar Buku</span>
                         </Link>
                     </div>
-                    <div class="menu-item">
+                    <div v-if="isRootAdmin" class="menu-item">
                         <Link class="menu-link menu-link-mysecondary rounded-3 py-3"
                             :class="{ 'active': $page.url.startsWith('/admin/services') }" href="/admin/services">
                         <span class="menu-icon">
@@ -165,7 +165,7 @@
                             :class="[$page.url.startsWith('/admin/services') ? 'fw-bolder' : 'fw-bold', 'menu-title fs-5']">Layanan</span>
                         </Link>
                     </div>
-                    <div class="menu-item">
+                    <div v-if="isRootAdmin" class="menu-item">
                         <Link class="menu-link menu-link-mysecondary rounded-3 py-3"
                             :class="{ 'active': $page.url.startsWith('/admin/manuscript-categories') }" href="/admin/manuscript-categories">
                         <span class="menu-icon">
@@ -176,6 +176,19 @@
                         </span>
                         <span
                             :class="[$page.url.startsWith('/admin/manuscript-categories') ? 'fw-bolder' : 'fw-bold', 'menu-title fs-5']">Kategori Naskah</span>
+                        </Link>
+                    </div>
+                    <div v-if="isRootAdmin" class="menu-item">
+                        <Link class="menu-link menu-link-mysecondary rounded-3 py-3"
+                            :class="{ 'active': $page.url.startsWith('/admin/service-requests') }" href="/admin/service-requests">
+                        <span class="menu-icon">
+                            <i
+                                :class="[$page.url.startsWith('/admin/service-requests') ? 'ri-file-add-fill' :
+                                    'ri-file-add-line', 'fs-2 fw-normal'
+                                ]"></i>
+                        </span>
+                        <span
+                            :class="[$page.url.startsWith('/admin/service-requests') ? 'fw-bolder' : 'fw-bold', 'menu-title fs-5']">Pengajuan Layanan</span>
                         </Link>
                     </div>
                     <div class="menu-item pt-4">
@@ -239,7 +252,7 @@
 
         computed: {
             isRootAdmin() {
-                return Number(this.$page.props.auth?.user?.id) === 1;
+                return this.$page.props.auth?.user?.role === 'super_admin';
             },
         },
     }

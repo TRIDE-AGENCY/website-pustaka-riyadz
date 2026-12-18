@@ -71,18 +71,36 @@
                                 <div class="col-12 col-md-8 col-xl-9 card-body p-6">
                                     <div class="mb-5 fv-row">
                                         <label class="required form-label fs-6">Kata Sandi Lama</label>
-                                        <input type="password" class="form-control rounded-3 fs-5"
-                                            placeholder="Masukkan kata sandi lama disini..." v-model="form.current_password"
-                                            :class="{ 'is-invalid': errors.current_password }" />
+                                        <div class="position-relative">
+                                            <input :type="showCurrentPassword ? 'text' : 'password'"
+                                                class="form-control rounded-3 fs-5 pe-13"
+                                                placeholder="Masukkan kata sandi lama disini..." v-model="form.current_password"
+                                                :class="{ 'is-invalid': errors.current_password }" />
+                                            <button type="button" tabindex="-1"
+                                                class="btn btn-sm btn-icon btn-mytertiary-ghost rounded-pill position-absolute top-50 end-0 translate-middle-y me-2"
+                                                :aria-label="showCurrentPassword ? 'Sembunyikan kata sandi lama' : 'Tampilkan kata sandi lama'"
+                                                @click="showCurrentPassword = !showCurrentPassword">
+                                                <i :class="showCurrentPassword ? 'ri-eye-off-line' : 'ri-eye-line'" class="fs-3"></i>
+                                            </button>
+                                        </div>
                                         <div v-if="errors.current_password" class="text-mydanger mt-2">
                                             {{ errors.current_password }}
                                         </div>
                                     </div>
                                     <div class="mb-5 fv-row">
                                         <label class="required form-label fs-6">Kata Sandi Baru</label>
-                                        <input type="password" class="form-control rounded-3 fs-5"
-                                            placeholder="Masukkan kata sandi baru disini..." v-model="form.password"
-                                            :class="{ 'is-invalid': errors.password }" />
+                                        <div class="position-relative">
+                                            <input :type="showNewPassword ? 'text' : 'password'"
+                                                class="form-control rounded-3 fs-5 pe-13"
+                                                placeholder="Masukkan kata sandi baru disini..." v-model="form.password"
+                                                :class="{ 'is-invalid': errors.password }" />
+                                            <button type="button" tabindex="-1"
+                                                class="btn btn-sm btn-icon btn-mytertiary-ghost rounded-pill position-absolute top-50 end-0 translate-middle-y me-2"
+                                                :aria-label="showNewPassword ? 'Sembunyikan kata sandi baru' : 'Tampilkan kata sandi baru'"
+                                                @click="showNewPassword = !showNewPassword">
+                                                <i :class="showNewPassword ? 'ri-eye-off-line' : 'ri-eye-line'" class="fs-3"></i>
+                                            </button>
+                                        </div>
                                         <div v-if="errors.password" class="text-mydanger mt-2">
                                             {{ errors.password }}
                                         </div>
@@ -117,7 +135,7 @@
 <script>
     import LayoutAdmin from '../../../Layouts/Admin.vue';
     import { Head, Link, router } from '@inertiajs/vue3';
-    import { reactive, computed, onMounted, watch } from 'vue';
+    import { reactive, ref } from 'vue';
     import Swal from 'sweetalert2';
 
     export default {
@@ -135,6 +153,8 @@
         },
 
         setup(props) {
+            const showCurrentPassword = ref(false);
+            const showNewPassword = ref(false);
             const form = reactive({
                 name: props.user.name,
                 email: props.user.email,
@@ -179,6 +199,8 @@
                         form.current_password = '';
                         form.password = '';
                         form.password_confirmation = '';
+                        showCurrentPassword.value = false;
+                        showNewPassword.value = false;
                     },
                     onFinish: cleanup
                 });
@@ -186,6 +208,8 @@
 
             return {
                 form,
+                showCurrentPassword,
+                showNewPassword,
                 submit,
             };
         }

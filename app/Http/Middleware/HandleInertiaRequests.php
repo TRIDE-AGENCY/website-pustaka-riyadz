@@ -48,6 +48,9 @@ class HandleInertiaRequests extends Middleware
 
             'auth' => [
                 'user' => $request->user(),
+                'unread_notifications_count' => fn () => $request->user()?->role === 'member'
+                    ? $request->user()->serviceNotifications()->whereNull('read_at')->count()
+                    : 0,
             ],
 
             'setting' => Setting::first(),

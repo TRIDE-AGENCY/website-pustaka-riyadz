@@ -58,7 +58,7 @@ class BlogController extends Controller
             session()->put($sessionKey, true);
         }
 
-        $description = Str::limit(strip_tags($blog->content), 150);
+        $description = Str::limit(strip_tags($blog->content), 100);
         $blogAd = BlogAd::query()->inRandomOrder()->first();
 
         return inertia('User/Blog/Show', [

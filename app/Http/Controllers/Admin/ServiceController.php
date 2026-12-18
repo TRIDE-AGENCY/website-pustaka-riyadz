@@ -7,6 +7,7 @@ use App\Models\Service;
 use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
 class ServiceController extends Controller
@@ -15,14 +16,14 @@ class ServiceController extends Controller
     {
         $services = Service::with('packages')->when(request()->q, function ($query) {
             $query->where(function ($q) {
-                $q->where('name', 'like', '%' . request()->q . '%')
-                    ->orWhere('short_description', 'like', '%' . request()->q . '%');
+                $q->where('name', 'like', '%'.request()->q.'%')
+                    ->orWhere('short_description', 'like', '%'.request()->q.'%');
             });
         })->oldest()->paginate(10);
 
         $services->through(function ($service) {
             $service->image_url = $service->image
-                ? asset('storage/' . $service->image)
+                ? asset('storage/'.$service->image)
                 : null;
             $service->image_name = $service->image
                 ? basename($service->image)
@@ -53,6 +54,7 @@ class ServiceController extends Controller
     public function store(Request $request)
     {
         $request->validate($this->rules(), $this->messages());
+        $workflowSteps = $this->validatedWorkflowSteps($request);
 
         $pathImage = $request->file('image')->store('services', 'public');
 
@@ -63,8 +65,9 @@ class ServiceController extends Controller
             'description' => $request->description,
             'starting_price' => $request->starting_price,
             // Beri fallback null/[] jika kosong agar aman
-            'sections' => $request->sections ? json_decode($request->sections, true) : null, 
+            'sections' => $request->sections ? json_decode($request->sections, true) : null,
             'image' => $pathImage,
+            'workflow_steps' => $workflowSteps,
         ]);
 
         // Gunakan $request->boolean() agar aman dari string "false" / "0" bawaan FormData
@@ -74,7 +77,7 @@ class ServiceController extends Controller
                 $service->packages()->create([
                     'name' => $pkg['name'],
                     'price' => $pkg['price'],
-                    'features' => $pkg['features'], 
+                    'features' => $pkg['features'],
                     'recommendation' => $pkg['recommendation'] ?? null,
                     'badge_color' => $pkg['badge_color'] ?? 'primary',
                 ]);
@@ -83,15 +86,16 @@ class ServiceController extends Controller
 
         return redirect()->route('admin.services.index');
     }
-    
+
     public function edit(Service $service)
     {
         $api_tinymce_key = Setting::value('api_tinymce_key');
 
         $service->load('packages');
+        $service->workflow_steps = $service->effectiveWorkflowSteps();
 
         $service->image_url = $service->image
-            ? asset('storage/' . $service->image)
+            ? asset('storage/'.$service->image)
             : null;
         $service->image_name = $service->image
             ? basename($service->image)
@@ -109,6 +113,7 @@ class ServiceController extends Controller
     public function update(Request $request, Service $service)
     {
         $request->validate($this->rules($service), $this->messages());
+        $workflowSteps = $this->validatedWorkflowSteps($request);
 
         $pathImage = $service->image;
 
@@ -129,10 +134,11 @@ class ServiceController extends Controller
             'starting_price' => $request->starting_price,
             'sections' => $request->sections ? json_decode($request->sections, true) : null,
             'image' => $pathImage,
+            'workflow_steps' => $workflowSteps,
         ]);
 
         $service->packages()->delete();
-        
+
         if ($request->boolean('has_packages') && $request->packages) {
             $packages = json_decode($request->packages, true);
             foreach ($packages as $pkg) {
@@ -166,8 +172,9 @@ class ServiceController extends Controller
     {
         if ($request->hasFile('file')) {
             $path = $request->file('file')->store('editor', 'public');
+
             return response()->json([
-                'location' => asset('storage/' . $path)
+                'location' => asset('storage/'.$path),
             ]);
         }
 
@@ -184,8 +191,8 @@ class ServiceController extends Controller
         }
 
         foreach ($oldImages as $imageName) {
-            if (!str_contains($newContent, $imageName)) {
-                $path = 'editor/' . $imageName;
+            if (! str_contains($newContent, $imageName)) {
+                $path = 'editor/'.$imageName;
                 if (Storage::disk('public')->exists($path)) {
                     Storage::disk('public')->delete($path);
                 }
@@ -203,6 +210,7 @@ class ServiceController extends Controller
             'has_packages' => ['required', 'boolean'],
             'packages' => ['nullable', 'json'],
             'sections' => ['nullable', 'json'],
+            'workflow_steps' => ['required', 'json'],
             'image' => [$service ? 'nullable' : 'required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
         ];
     }
@@ -214,6 +222,26 @@ class ServiceController extends Controller
             'short_description.required' => 'Deskripsi singkat tidak boleh kosong.',
             'image.required' => 'Gambar layanan wajib diunggah.',
             'image.image' => 'File harus berupa gambar.',
+            'workflow_steps.required' => 'Workflow layanan wajib diisi.',
         ];
+    }
+
+    private function validatedWorkflowSteps(Request $request): array
+    {
+        $workflowSteps = json_decode((string) $request->input('workflow_steps'), true);
+
+        return Validator::make(
+            ['workflow_steps' => $workflowSteps],
+            [
+                'workflow_steps' => ['required', 'array', 'min:1', 'max:30'],
+                'workflow_steps.*.name' => ['required', 'string', 'max:255', 'distinct:ignore_case'],
+                'workflow_steps.*.description' => ['nullable', 'string', 'max:1000'],
+            ],
+            [
+                'workflow_steps.min' => 'Workflow harus memiliki minimal satu tahap.',
+                'workflow_steps.*.name.required' => 'Nama setiap tahap wajib diisi.',
+                'workflow_steps.*.name.distinct' => 'Nama tahap tidak boleh sama.',
+            ]
+        )->validate()['workflow_steps'];
     }
 }

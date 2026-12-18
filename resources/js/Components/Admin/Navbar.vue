@@ -67,7 +67,7 @@
                             </li>
                             <li><hr class="dropdown-divider border-gray-200 my-3"></li>
                             <li>
-                                <Link href="/admin/logout" method="POST" as="button" class="dropdown-item fs-5 px-4 py-3 btn btn-sm btn-mydanger-ghost d-flex align-items-center fw-bold text-danger rounded-3 w-100 text-start">
+                                <Link href="/logout" method="POST" as="button" class="dropdown-item fs-5 px-4 py-3 btn btn-sm btn-mydanger-ghost d-flex align-items-center fw-bold text-danger rounded-3 w-100 text-start">
                                     <i class="ri-logout-box-line fs-3 text-danger me-2 fw-semibold"></i>Keluar
                                 </Link>
                             </li>
@@ -91,7 +91,7 @@
 
         computed: {
             isRootAdmin() {
-                return Number(this.$page.props.auth?.user?.id) === 1;
+                return this.$page.props.auth?.user?.role === 'super_admin';
             },
         },
 

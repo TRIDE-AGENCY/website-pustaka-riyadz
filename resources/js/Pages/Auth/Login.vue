@@ -26,8 +26,17 @@
                 </div>
                 <div class="mb-8 mb-sm-10 mb-md-12 fv-row">
                     <label class="required form-label fs-6">Kata Sandi</label>
-                    <input type="password" class="form-control rounded-3 fs-5" name="password" autocomplete="off" v-model="form.password"
-                        required placeholder="********" :class="{ 'is-invalid': errors.password }"/>
+                    <div class="position-relative">
+                        <input :type="showPassword ? 'text' : 'password'" class="form-control rounded-3 fs-5 pe-13"
+                            name="password" autocomplete="off" v-model="form.password"
+                            required placeholder="********" :class="{ 'is-invalid': errors.password }"/>
+                        <button type="button" tabindex="-1"
+                            class="btn btn-sm btn-icon btn-mytertiary-ghost rounded-pill position-absolute top-50 end-0 translate-middle-y me-1"
+                            :aria-label="showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'"
+                            @click="showPassword = !showPassword">
+                            <i :class="showPassword ? 'ri-eye-off-line' : 'ri-eye-line'" class="fs-3"></i>
+                        </button>
+                    </div>
                     <div v-if="errors.password" class="text-mydanger mt-2">
                         {{ errors.password }}
                     </div>
@@ -60,7 +69,8 @@
         router
     } from '@inertiajs/vue3';
     import {
-        reactive
+        reactive,
+        ref
     } from 'vue';
     import LayoutAuth from '../../Layouts/Auth.vue'; 
 
@@ -79,6 +89,7 @@
         },
 
         setup() {
+            const showPassword = ref(false);
             const form = reactive({
                 email: '',
                 password: '',
@@ -109,6 +120,7 @@
 
             return {
                 form,
+                showPassword,
                 submit,
             };
         }

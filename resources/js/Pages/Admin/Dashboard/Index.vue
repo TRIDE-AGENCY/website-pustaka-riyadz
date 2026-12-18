@@ -42,6 +42,66 @@
                                 </div>
                             </div>
                         </div>
+                        <div v-if="dashboard.service_requests.length" class="col-12">
+                            <div class="card rounded-4 border border-gray-300 overflow-hidden">
+                                <div class="card-header p-6 d-flex flex-row align-items-center justify-content-between gap-4 border-bottom border-gray-300" style="min-height: unset;">
+                                    <div>
+                                        <h3 class="mb-0 fw-bolder">Pengajuan Layanan Terbaru</h3>
+                                    </div>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="table table-hover align-middle table-row-bordered fs-5 gy-5 border-bottom border-gray-300 mb-0">
+                                        <thead>
+                                            <tr class="text-start text-gray-600 fw-bold fs-7 text-uppercase gs-0">
+                                                <th class="w-20px ps-6 pe-5 bg-secondary" style="letter-spacing: 0.04em;">#</th>
+                                                <th class="bg-secondary min-w-300px" style="letter-spacing: 0.04em;">Pengajuan</th>
+                                                <th class="bg-secondary min-w-225px" style="letter-spacing: 0.04em;">Pemohon</th>
+                                                <th class="bg-secondary min-w-175px" style="letter-spacing: 0.04em;">Tahap</th>
+                                                <th class="bg-secondary min-w-175px" style="letter-spacing: 0.04em;">Progress</th>
+                                                <th class="bg-secondary min-w-125px" style="letter-spacing: 0.04em;">Status</th>
+                                                <th class="bg-secondary pe-6 min-w-100px" style="letter-spacing: 0.04em;"></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="fw-semibold text-gray-600">
+                                            <tr v-for="(request, index) in dashboard.service_requests" :key="request.slug">
+                                                <td class="ps-6">{{ index + 1 }}</td>
+                                                <td>
+                                                    <p class="text-dark text-truncate-1 fs-5 fw-bolder mb-1">{{ request.title }}</p>
+                                                    <p class="fs-7 mb-0 text-truncate-1">{{ request.request_number }} • {{ request.service_name }}</p>
+                                                </td>
+                                                <td>
+                                                    <div class="d-flex flex-column">
+                                                        <span class="text-dark fw-bolder fs-5 mb-1">{{ request.user?.name || '-' }}</span>
+                                                        <span class="fs-7">{{ request.user?.email || '-' }}</span>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <div class="d-flex flex-column">
+                                                        <span class="text-dark fw-bolder fs-5 mb-1">{{ request.current_stage }}</span>
+                                                        <span class="fs-7">Diperbarui {{ request.updated_at }}</span>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <div class="d-flex align-items-center gap-3">
+                                                        <div class="progress h-8px flex-grow-1">
+                                                        <div class="progress-bar bg-myprimary" :style="{ width: `${request.progress}%` }"></div>
+                                                        </div>
+                                                        <span class="text-dark fw-bolder fs-7 min-w-35px">{{ request.progress }}%</span>
+                                                    </div>
+                                                </td>
+                                                <td><span :class="request.status_badge" class="fs-7 fw-bolder px-3 py-2 rounded-3">{{ request.status_label }}</span></td>
+                                                <td class="text-end pe-6">
+                                                    <Link :href="`/admin/service-requests/${request.slug}`"
+                                                        class="btn btn-sm btn-icon btn-myprimary-tinted rounded-3" title="Kelola Pengajuan">
+                                                        <i class="ri-eye-fill fs-3"></i>
+                                                    </Link>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
                         <div class="col-12 col-xl-6">
                             <div class="card rounded-4 border border-gray-300 h-100">
                                 <div class="card-header p-6 d-flex flex-column border-bottom border-gray-300" style="min-height: unset;">
@@ -84,7 +144,7 @@
 
 <script>
     import LayoutAdmin from '../../../Layouts/Admin.vue';
-    import { Head } from "@inertiajs/vue3";
+    import { Head, Link } from "@inertiajs/vue3";
     import { onMounted, onBeforeUnmount, ref } from "vue";
     import Chart from 'chart.js/auto';
 
@@ -93,6 +153,7 @@
 
         components: {
             Head,
+            Link,
         },
 
         props: {
@@ -109,7 +170,7 @@
             const palette = {
                 primary: '#f97316',
                 info: '#457B9D',
-                success: '2B4162',
+                success: '#2B4162',
                 warning: '#E9C46A',
                 danger: '#6B4423',
                 slate: '#94a3b8',

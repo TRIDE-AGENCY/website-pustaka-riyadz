@@ -41,9 +41,7 @@
                         Alur Terstruktur
                     </h2>
                     <p class="text-center text-white opacity-75 fw-semibold lh-lg fs-3 mb-14 mw-650px mx-auto">
-                        Lorem ipsum dolor sit amet consectetur adipisicing elit. Hic, facere modi ab non fugit, sit
-                        sequi
-                        corrupti nesciunt officiis.
+                        Proses penerbitan buku di {{ setting.site_title }} dirancang secara jelas, mudah, dan terarah mulai dari pengiriman naskah hingga buku siap diterbitkan.
                     </p>
                     <div class="row g-6 justify-content-center">
                         <div v-for="step in processSteps" :key="step.id" class="col-12 col-sm-6 col-md-4">
@@ -747,11 +745,11 @@
                                 </a>
                             </div>
                         </div>
-                        <a v-if="setting?.email" :href="`mailto:${setting.email}`" target="_blank"
+                        <Link :href="manuscriptSubmissionHref(selectedManuscriptCategory)"
                             class="w-100 mt-8 btn btn-hover-icon justify-content-center btn-myprimary-filled align-items-center gap-2 rounded-3 fs-5">
                             <span class="fw-bolder me-1">Kirim Naskah</span>
                             <i class="ri-arrow-right-up-line fw-bold fs-2"></i>
-                        </a>
+                        </Link>
                     </div>
                 </div>
             </div>
@@ -804,7 +802,7 @@
 </template>
 
 <script>
-import { Head, router } from '@inertiajs/vue3';
+import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import LayoutUser from '../../Layouts/User.vue';
 import { computed, nextTick, ref, onMounted, onUnmounted, watch } from 'vue';
 import { Swiper, SwiperSlide } from 'swiper/vue';
@@ -816,6 +814,7 @@ import 'swiper/css/pagination';
 export default {
     components: {
         Head,
+        Link,
         LayoutUser,
         Swiper,
         SwiperSlide,
@@ -865,6 +864,7 @@ export default {
     },
 
     setup(props) {
+        const page = usePage();
         const activeFaq = ref(null);
 
         const safeBlogs = computed(() => props.blogs || []);
@@ -890,6 +890,16 @@ export default {
         const heroHeading = computed(() => safeHeroSection.value.heading || props.setting?.site_title || 'Pustaka Riyadz');
         const heroSubheading = computed(() => safeHeroSection.value.subheading || props.setting?.meta_description || '');
         const heroImage = computed(() => safeHeroSection.value.image || '');
+        const manuscriptSubmissionHref = (category = null) => {
+            const categoryId = category?.id;
+            const target = categoryId
+                ? `/member/service-requests/create?manuscript_category_id=${categoryId}`
+                : '/member/service-requests/create';
+
+            return page.props.auth?.user?.role === 'member'
+                ? target
+                : `/login?redirect=${encodeURIComponent(target)}`;
+        };
 
         const bookSliderModules = [A11y, Autoplay, Navigation, Pagination];
         const bookModalModules = [A11y, Pagination];
@@ -1508,6 +1518,7 @@ export default {
             heroHeading,
             heroSubheading,
             heroImage,
+            manuscriptSubmissionHref,
             testimonialMarqueeItems,
             bookSliderModules,
             bookModalModules,
